@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blox 複句跑酷大冒險！ - Roblox Style Sentence Obby</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for Roblox-like bubbly look -->
+    <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #1B1D1F; /* Roblox 暗黑主題背景色 */
+            background-image: radial-gradient(#2d3035 15%, transparent 15%), radial-gradient(#2d3035 15%, transparent 15%);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+        }
+        .roblox-font {
+            font-family: 'Lilita One', 'Noto Sans TC', sans-serif;
+        }
+        /* Roblox 經典樂高塊狀面板 */
+        .roblox-panel {
+            background-color: #2E3033;
+            border: 4px solid #000000;
+            box-shadow: 6px 6px 0px 0px #000000;
+            image-rendering: pixelated;
+        }
+        /* Roblox 厚邊框按鈕與點擊下沉特效 */
+        .roblox-btn {
+            border: 4px solid #000000;
+            box-shadow: 4px 4px 0px 0px #000000;
+            transition: all 0.1s ease;
+        }
+        .roblox-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px 0px #000000;
+        }
+        .roblox-btn-green {
+            background-color: #00E676;
+            color: #000000;
+        }
+        .roblox-btn-green:hover {
+            background-color: #00C853;
+        }
+        .roblox-btn-blue {
+            background-color: #00B0FF;
+            color: #ffffff;
+        }
+        .roblox-btn-blue:hover {
+            background-color: #0091EA;
+        }
+        .roblox-btn-yellow {
+            background-color: #FFD600;
+            color: #000000;
+        }
+        .roblox-btn-yellow:hover {
+            background-color: #FFC400;
+        }
+        /* Roblox 綠色生命值血條 */
+        .health-bar-container {
+            border: 3px solid #000000;
+            background-color: #555555;
+            height: 24px;
+            box-shadow: 2px 2px 0px 0px #000000;
+        }
+        .health-bar-fill {
+            background-color: #02E602;
+            transition: width 0.3s ease;
+        }
+        /* Oof! 答錯劇烈搖晃動畫 */
+        @keyframes oofShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-oof {
+            animation: oofShake 0.4s ease-in-out;
+        }
+        /* 跳躍動畫 */
+        @keyframes jumpUp {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-30px); }
+        }
+        .animate-jump {
+            animation: jumpUp 0.5s ease-out;
+        }
+        /* Noob 經典跳舞動畫 */
+        @keyframes dance {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-5deg) scale(1.05); }
+            75% { transform: rotate(5deg) scale(1.05); }
+        }
+        .animate-dance {
+            animation: dance 0.6s infinite alternate;
+        }
+        /* 浮動漂浮動畫 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white flex flex-col items-center justify-between p-2 md:p-4 select-none overflow-x-hidden">
+
+    <!-- 頂部導航 / 狀態列 -->
+    <header class="w-full max-w-4xl flex justify-between items-center px-4 py-2 roblox-panel rounded-lg mb-4 bg-[#393B3D]">
+        <div class="flex items-center space-x-3">
+            <!-- 經典斜角 Roblox 紅色 Logo -->
+            <div class="bg-red-600 text-white font-black text-xl px-3 py-1 border-2 border-black rotate-[-2deg] roblox-font shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                ROBLOX
+            </div>
+            <span class="hidden sm:inline-block text-yellow-400 roblox-font tracking-wider text-sm md:text-base">複句大冒險 (Obby)</span>
+        </div>
+
+        <!-- R$ 虛擬貨幣計數器 & 聲音設定 -->
+        <div class="flex items-center space-x-4">
+            <button onclick="toggleAudio()" id="soundBtn" class="roblox-btn bg-[#555] p-2 rounded border-2 border-black flex items-center justify-center hover:bg-[#666]">
+                <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+            </button>
+            <div class="flex items-center bg-[#222] border-2 border-black rounded-lg px-3 py-1 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                <div class="w-6 h-6 bg-yellow-500 rounded-full border-2 border-black flex items-center justify-center font-bold text-black text-xs roblox-font mr-2">R$</div>
+                <span id="robuxVal" class="roblox-font text-yellow-400 text-lg">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 遊戲主要內容區 -->
+    <main class="w-full max-w-4xl flex-grow flex flex-col md:flex-row gap-4 mb-4">
+        
+        <!-- 左側：跑酷地圖 & 角色商店 -->
+        <section class="w-full md:w-1/3 flex flex-col gap-4">
+            <!-- 跑酷進度面板 -->
+            <div class="roblox-panel rounded-xl p-4 flex-grow flex flex-col bg-[#2A2C2E] min-h-[220px]">
+                <h2 class="roblox-font text-xl text-center text-yellow-400 mb-2 tracking-wide">OBBY 跑酷進度</h2>
+                <div class="relative flex-grow flex items-center justify-center bg-[#151617] rounded-lg border-2 border-black p-2 overflow-hidden">
+                    <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle, #fff 10%, transparent 10%); background-size: 20px 20px;"></div>
+                    
+                    <!-- 跑酷音軌與岩漿區 -->
+                    <div id="obbyTrack" class="relative w-full h-full flex flex-col justify-between items-center py-2">
+                        <!-- 岩漿危險區 -->
+                        <div class="absolute bottom-0 w-full h-4 bg-red-600 border-t border-black animate-pulse opacity-80 flex items-center justify-center">
+                            <span class="text-[8px] font-bold text-yellow-300 tracking-widest">DANGER! LAVA!</span>
+                        </div>
+
+                        <!-- 8格跑酷磚 -->
+                        <div class="w-full flex flex-col-reverse justify-between h-[85%] px-6 z-10" id="blocksContainer">
+                            <!-- 透過 JavaScript 動態生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 頭飾商城面版 -->
+            <div class="roblox-panel rounded-xl p-4 bg-[#2A2C2E]">
+                <h2 class="roblox-font text-lg text-center text-cyan-400 mb-2">AVATAR 換裝商城</h2>
+                <div class="grid grid-cols-4 gap-2" id="shopGrid">
+                    <!-- 商店道具將由 JavaScript 產生 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 右側：題目內容 & 回答區 -->
+        <section class="w-full md:w-2/3 flex flex-col">
+            <div class="roblox-panel rounded-xl p-4 md:p-6 flex-grow flex flex-col justify-between bg-[#313336]">
+                
+                <!-- 畫面 1: 大廳畫面 -->
+                <div id="lobbyScreen" class="flex flex-col items-center justify-center py-8 text-center flex-grow">
+                    <div class="w-28 h-28 mb-4 animate-float">
+                        <!-- 向量 2D Noob 角色 -->
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <!-- 頭部 -->
+                            <rect x="35" y="10" width="30" height="30" rx="3" fill="#FFE01B" stroke="#000" stroke-width="2.5"/>
+                            <rect x="42" y="20" width="4" height="6" rx="1" fill="#000"/>
+                            <rect x="54" y="20" width="4" height="6" rx="1" fill="#000"/>
+                            <path d="M 43 28 Q 50 34 57 28" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+                            <!-- 藍色軀幹 -->
+                            <rect x="25" y="40" width="50" height="35" rx="4" fill="#0055ff" stroke="#000" stroke-width="2.5"/>
+                            <!-- 雙腳 -->
+                            <rect x="28" y="75" width="20" height="20" rx="3" fill="#2ea043" stroke="#000" stroke-width="2.5"/>
+                            <rect x="52" y="75" width="20" height="20" rx="3" fill="#2ea043" stroke="#000" stroke-width="2.5"/>
+                            <!-- 雙手 -->
+                            <rect x="12" y="42" width="12" height="28" rx="3" fill="#FFE01B" stroke="#000" stroke-width="2.5"/>
+                            <rect x="76" y="42" width="12" height="28" rx="3" fill="#FFE01B" stroke="#000" stroke-width="2.5"/>
+                        </svg>
+                    </div>
+
+                    <h1 class="roblox-font text-3xl md:text-4xl text-yellow-400 mb-2 drop-shadow-[2px_2px_0px_rgba(0,0,0,1)]">複句跑酷大冒險</h1>
+                    <p class="text-gray-300 text-sm md:text-base max-w-md mb-6">
+                        精準對應工作表內8大複句！操控 Noob 挑戰高空跑酷，避開致命岩漿。答對題目賺取 R$ 幣解鎖超酷限量潮帽吧！
+                    </p>
+
+                    <button onclick="startGame()" class="roblox-btn roblox-btn-green roblox-font text-2xl px-12 py-4 rounded-xl text-black">
+                        開始遊戲 (PLAY)
+                    </button>
+                </div>
+
+                <!-- 畫面 2: 答題畫面 -->
+                <div id="gameplayScreen" class="hidden flex-col justify-between flex-grow">
+                    <!-- 題目資訊 & 生命值 -->
+                    <div class="mb-4">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+                            <span class="roblox-font text-lg text-yellow-300 bg-[#1A1A1A] px-3 py-1 rounded border-2 border-black" id="stageIndicator">
+                                STAGE 1 / 8
+                            </span>
+                            
+                            <!-- 生命值血條 -->
+                            <div class="flex items-center space-x-2 w-full sm:w-48">
+                                <span class="roblox-font text-xs text-red-400 uppercase">HP</span>
+                                <div class="health-bar-container flex-grow rounded">
+                                    <div id="healthFill" class="health-bar-fill h-full w-full"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 題目面板 -->
+                        <div class="roblox-panel bg-[#1B1D1F] p-4 rounded-lg relative overflow-hidden">
+                            <div class="absolute -top-6 -right-6 w-16 h-16 bg-yellow-400 rotate-45 opacity-20"></div>
+                            <div class="text-[#00B0FF] font-bold text-sm roblox-font mb-1 tracking-wider uppercase" id="questionType">【並列複句】</div>
+                            <div class="text-gray-400 text-xs mb-2 leading-relaxed" id="questionDef">定義：分句之間的關係是平行或相對的，沒有主次之分。</div>
+                            <div class="text-white text-base md:text-lg font-bold" id="questionText">
+                                下列哪一個是這個複句類型的正確例句？
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 選項按鈕區 -->
+                    <div class="grid grid-cols-1 gap-3 my-4" id="answersGrid">
+                        <!-- 4個選項按鈕將由 JavaScript 動態生成 -->
+                    </div>
+
+                    <!-- 輔助工具 -->
+                    <div class="flex items-center justify-between mt-2 pt-2 border-t-2 border-[#444]">
+                        <button onclick="showHint()" class="roblox-btn roblox-btn-yellow roblox-font px-4 py-2 text-xs md:text-sm rounded-lg">
+                            💡 提示 (HINT)
+                        </button>
+                        <div id="hintText" class="text-yellow-200 text-xs md:text-sm italic hidden max-w-[70%] text-right">
+                            請注意關鍵連接詞的語意結構。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 畫面 3: 通關結算畫面 -->
+                <div id="completeScreen" class="hidden flex-col items-center justify-center py-8 text-center flex-grow">
+                    <div class="w-28 h-28 mb-4 relative">
+                        <!-- 獎盃 -->
+                        <svg viewBox="0 0 100 100" class="w-full h-full animate-float">
+                            <path d="M 25 20 L 75 20 L 65 60 L 35 60 Z" fill="#FFE01B" stroke="#000" stroke-width="3"/>
+                            <path d="M 35 60 L 65 60 L 55 80 L 45 80 Z" fill="#D4AF37" stroke="#000" stroke-width="3"/>
+                            <rect x="30" y="80" width="40" height="8" rx="2" fill="#555" stroke="#000" stroke-width="3"/>
+                            <path d="M 25 25 Q 15 25 15 35 Q 15 45 25 45 L 25 40" fill="none" stroke="#FFE01B" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M 75 25 Q 85 25 85 35 Q 85 45 75 45 L 75 40" fill="none" stroke="#FFE01B" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                        <div class="absolute -top-2 -right-2 text-3xl">✨</div>
+                    </div>
+
+                    <h1 class="roblox-font text-3xl md:text-4xl text-green-400 mb-2 drop-shadow-[2px_2px_0px_rgba(0,0,0,1)]">🎉 通關成功！ VICTORY! 🎉</h1>
+                    <p class="text-gray-300 text-sm md:text-base max-w-md mb-4" id="victoryMsg">
+                        太狂了！你成功完成了這場複句跑酷 Obby，並且順利通過了所有複句測試！
+                    </p>
+
+                    <!-- 分數與金幣 -->
+                    <div class="roblox-panel bg-[#1E1E1E] p-4 rounded-xl mb-6 flex flex-col items-center justify-center min-w-[240px]">
+                        <span class="text-gray-400 text-xs uppercase font-bold tracking-wider">賺取總金額</span>
+                        <span class="text-3xl text-yellow-400 font-extrabold roblox-font" id="finalRobux">R$ 0</span>
+                    </div>
+
+                    <button onclick="restartGame()" class="roblox-btn roblox-btn-green roblox-font text-xl px-10 py-3 rounded-xl text-black">
+                        再玩一次 (REPLAY)
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Roblox 彈窗提示 (Modal) -->
+    <div id="robloxModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 z-50 hidden">
+        <div class="roblox-panel max-w-md w-full bg-[#393B3D] p-6 rounded-xl flex flex-col items-center text-center">
+            <h3 class="roblox-font text-2xl text-yellow-400 mb-3" id="modalTitle">通知</h3>
+            <p class="text-white text-base mb-6 leading-relaxed" id="modalBody">這是一個提示訊息。</p>
+            <button onclick="closeModal()" class="roblox-btn roblox-btn-green roblox-font px-8 py-3 text-black rounded-lg">
+                確認 (OK)
+            </button>
+        </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="w-full text-center text-gray-500 text-xs py-2">
+        © 2026 ROBLOX Complex Sentence Obby. Designed for traditional syntax learning.
+    </footer>
+
+    <!-- 遊戲程式核心邏輯 -->
+    <script>
+        // 完全對照「複句 - 工作表1.csv」進行精確校正
+        const QUESTION_BANK = [
+            {
+                type: "並列複句",
+                definition: "由兩個或以上的分句並列組合而成，分句之間的關係是平行或相對的，沒有主次之分。",
+                correct: "哥哥在房間裡認真地複習功課，妹妹在客廳裡開心地畫畫。",
+                distractors: [
+                    "老師一走進教室，全班同學就立刻安靜下來。",
+                    "今年暑假，我們不是去海邊露營，就是去山上避暑。",
+                    "由於連日下大雨，山路發生了嚴重的泥石流，交通因此中斷。"
+                ],
+                hint: "尋找兩個對等、平行、可以同時進行的動作（例如在不同房間各自做事）。"
+            },
+            {
+                type: "承接複句",
+                definition: "幾個分句一個接一個地敘述連續發生的動作或事情，分句之間有先後順序。",
+                correct: "老師一走進教室，全班同學就立刻安靜下來。",
+                distractors: [
+                    "這隻流浪狗不僅懂得坐下的指令，還會幫主人拿報紙呢！",
+                    "儘管工作再忙碌，爸爸每天晚上依然會抽空陪我閱讀故事書。",
+                    "哥哥在房間裡認真地複習功課，妹妹在客廳裡開心地畫畫。"
+                ],
+                hint: "尋找具有明確時間或動作先後銜接的句子，通常帶有「一...就...」的接續關係。"
+            },
+            {
+                type: "選擇複句",
+                definition: "由兩句或以上的分句組成，分別說出幾件事情或幾種情況，表示從中選擇一項。",
+                correct: "今年暑假，我們不是去海邊露營，就是去山上避暑。",
+                distractors: [
+                    "要是當初多聽師長的勸告，他今天就不會犯下這麼嚴重的錯誤。",
+                    "無論未來的路有多麼艱辛，我們都要勇敢地手牽手走下去。",
+                    "老師一走進教室，全班同學就立刻安靜下來。"
+                ],
+                hint: "尋找提出多種可能，並需要從中挑選（例如：不是...就是...）的句子。"
+            },
+            {
+                type: "遞進複句",
+                definition: "由兩個或以上的分句組成，前一個分句表示一個意思，後一個分句在範圍、數量、程度、時間等方面所表示的意思則比前句更進一層。",
+                correct: "這隻流浪狗不僅懂得坐下的指令，還會幫主人拿報紙呢！",
+                distractors: [
+                    "由於連日下大雨，山路發生了嚴重的泥石流，交通因此中斷。",
+                    "今年暑假，我們不是去海邊露營，就是去山上避暑。",
+                    "哥哥在房間裡認真地複習功課，妹妹在客廳裡開心地畫畫。"
+                ],
+                hint: "尋找後句程度比前句更進一步（例如：不僅...還...）的句子。"
+            },
+            {
+                type: "因果複句",
+                definition: "由前後兩個分句組成，前一個分句說明原因，後一個分句說出結果。",
+                correct: "由於連日下大雨，山路發生了嚴重的泥石流，交通因此中斷。",
+                distractors: [
+                    "儘管工作再忙碌，爸爸每天晚上依然會抽空陪我閱讀故事書。",
+                    "這隻流浪狗不僅懂得坐下的指令，還會幫主人拿報紙呢！",
+                    "老師一走進教室，全班同學就立刻安靜下來。"
+                ],
+                hint: "尋找具有明顯前果後因（例如：由於...、因為...所以...）邏輯的句子。"
+            },
+            {
+                type: "轉折複句",
+                definition: "前後分句的意思相反或相對，後一分句並非順著前一分句的意思說下去，而是轉到相反的方向。",
+                correct: "儘管工作再忙碌，爸爸每天晚上依然會抽空陪我閱讀故事書。",
+                distractors: [
+                    "無論未來的路有多麼艱辛，我們都要勇敢地手牽手走下去。",
+                    "要是當初多聽師長的勸告，他今天就不會犯下這麼嚴重的錯誤。",
+                    "今年暑假，我們不是去海邊露營，就是去山上避暑。"
+                ],
+                hint: "尋找語意具有逆向衝突（例如：儘管...依然...、雖然...但是...）的句子。"
+            },
+            {
+                type: "假設複句",
+                definition: "前一分句提出一種假設的情況，後一分句說明在該假設實現後產生的結果。",
+                correct: "要是當初多聽師長的勸告，他今天就不會犯下這麼嚴重的錯誤。",
+                distractors: [
+                    "這隻流浪狗不僅懂得坐下的指令，還會幫主人拿報紙呢！",
+                    "哥哥在房間裡認真地複習功課，妹妹在客廳裡開心地畫畫。",
+                    "由於連日下大雨，山路發生了嚴重的泥石流，交通因此中斷。"
+                ],
+                hint: "尋找提出一個如果未發生的條件（例如：要是...就...、如果...就...）的句子。"
+            },
+            {
+                type: "條件複句",
+                definition: "前一分句提出條件，後一分句說明在這種條件下產生的結果。",
+                correct: "無論未來的路有多麼艱辛，我們都要勇敢地手牽手走下去。",
+                distractors: [
+                    "老師一走進教室，全班同學就立刻安靜下來。",
+                    "儘管工作再忙碌，爸爸每天晚上依然會抽空陪我閱讀故事書。",
+                    "由於連日下大雨，山路發生了嚴重的泥石流，交通因此中斷。"
+                ],
+                hint: "尋找強調在任何條件（例如：無論...都...）結果都會成立的句子。"
+            }
+        ];
+
+        // 換裝商店
+        const HATS_DB = [
+            { id: "none", name: "無帽子", price: 0, unlocked: true, style: "" },
+            { id: "fedora", name: "紳士黑帽", price: 200, unlocked: false, color: "#222" },
+            { id: "halo", name: "天使光環", price: 400, unlocked: false, color: "#FFF200" },
+            { id: "fox", name: "萌萌狐耳", price: 600, unlocked: false, color: "#FF5722" },
+            { id: "pirate", name: "皇家海盜帽", price: 800, unlocked: false, color: "#795548" }
+        ];
+
+        // 遊戲狀態變數
+        let currentStage = 0; 
+        let currentHealth = 100;
+        let robuxEarned = 0;
+        let selectedHatId = "none";
+        let soundOn = true;
+        let audioCtx = null;
+
+        window.onload = function() {
+            renderObbyTrack();
+            renderShop();
+            setupLobby();
+        }
+
+        // Web Audio 安全延遲初始化，避免瀏覽器未互動前的自動阻擋
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {
+                console.warn("此瀏覽器環境可能不完全支援 Web Audio 音效：", e);
+            }
+        }
+
+        // Web Audio API 合成音效（加入異常安全防護）
+        function playSound(type) {
+            if (!soundOn) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'jump') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.15);
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.15);
+                } else if (type === 'oof') {
+                    // Roblox 經典 "Oof!" 合成音效
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(90, audioCtx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.15);
+                } else if (type === 'coin') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08); 
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                } else if (type === 'victory') {
+                    const now = audioCtx.currentTime;
+                    [440, 554, 659, 880].forEach((f, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.type = 'triangle';
+                        o.frequency.value = f;
+                        g.gain.setValueAtTime(0, now);
+                        g.gain.linearRampToValueAtTime(0.15, now + i * 0.08);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                        o.start(now);
+                        o.stop(now + 0.6);
+                    });
+                }
+            } catch (err) {
+                console.log("音效合成被系統限制或發生錯誤：", err);
+            }
+        }
+
+        function toggleAudio() {
+            soundOn = !soundOn;
+            const btn = document.getElementById('soundBtn');
+            const icon = document.getElementById('soundOnIcon');
+            if (soundOn) {
+                btn.classList.remove('bg-red-900');
+                btn.classList.add('bg-[#555]');
+                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>`;
+            } else {
+                btn.classList.remove('bg-[#555]');
+                btn.classList.add('bg-red-900');
+                icon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>`;
+            }
+        }
+
+        // 動態渲染跑酷關卡
+        function renderObbyTrack() {
+            const container = document.getElementById('blocksContainer');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < 8; i++) {
+                const blockDiv = document.createElement('div');
+                blockDiv.className = "relative w-full h-8 flex justify-between items-center";
+                
+                const colors = [
+                    'bg-[#E63946]', 'bg-[#F4A261]', 'bg-[#E9C46A]', 
+                    'bg-[#2A9D8F]', 'bg-[#457B9D]', 'bg-[#1D3557]', 
+                    'bg-[#8338EC]', 'bg-[#3A86C8]'
+                ];
+                const blockColor = colors[i % colors.length];
+                const isLeft = i % 2 === 0;
+                
+                blockDiv.innerHTML = `
+                    <div class="w-12 h-6 flex justify-center items-center font-bold text-xs rounded border border-black shadow-[1px_2px_0px_rgba(0,0,0,1)] ${blockColor} ${isLeft ? 'ml-4' : 'mr-4'}" id="stageBlock-${i}">
+                        S-${i+1}
+                    </div>
+                    <div class="absolute w-full h-full flex justify-center items-center pointer-events-none" id="avatarHolder-${i}"></div>
+                `;
+                
+                container.appendChild(blockDiv);
+            }
+            updateAvatarPosition();
+        }
+
+        function updateAvatarPosition() {
+            for (let i = 0; i < 8; i++) {
+                const holder = document.getElementById(`avatarHolder-${i}`);
+                if (!holder) continue;
+                holder.innerHTML = '';
+                
+                if (currentStage === i) {
+                    holder.innerHTML = getAvatarSVG();
+                }
+            }
+        }
+
+        // SVG Avatar (Noob) 與對應的頭部飾品
+        function getAvatarSVG() {
+            let hatOverlay = '';
+            if (selectedHatId === 'fedora') {
+                hatOverlay = `<path d="M 28 14 L 72 14 L 68 6 L 32 6 Z" fill="#222" stroke="#000" stroke-width="2"/>
+                              <ellipse cx="50" cy="14" rx="25" ry="3" fill="#222" stroke="#000" stroke-width="2"/>
+                              <rect x="34" y="10" width="32" height="4" fill="#FF1744" />`;
+            } else if (selectedHatId === 'halo') {
+                hatOverlay = `<ellipse cx="50" cy="1" rx="16" ry="5" fill="none" stroke="#FFD600" stroke-width="4" class="animate-pulse"/>
+                              <line x1="50" y1="5" x2="50" y2="10" stroke="#FFF" stroke-width="2"/>`;
+            } else if (selectedHatId === 'fox') {
+                hatOverlay = `<polygon points="25,12 35,0 45,10" fill="#FF5722" stroke="#000" stroke-width="1.5"/>
+                              <polygon points="18,12 28,3 38,10" fill="#FFF" />
+                              <polygon points="75,12 65,0 55,10" fill="#FF5722" stroke="#000" stroke-width="1.5"/>`;
+            } else if (selectedHatId === 'pirate') {
+                hatOverlay = `<path d="M 22 15 Q 50 2 78 15 C 75 8, 25 8, 22 15 Z" fill="#2D1A10" stroke="#000" stroke-width="2"/>
+                              <rect x="45" y="6" width="10" height="6" fill="#FFF" />
+                              <circle cx="50" cy="9" r="2" fill="#000" />`;
+            }
+
+            return `
+                <div class="w-10 h-10 -mt-10 animate-dance relative z-20" id="gameNoob">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <rect x="35" y="10" width="30" height="30" rx="3" fill="#FFE01B" stroke="#000" stroke-width="2.5"/>
+                        <circle cx="43" cy="22" r="2.5" fill="#000"/>
+                        <circle cx="57" cy="22" r="2.5" fill="#000"/>
+                        <path d="M 43 30 Q 50 36 57 30" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+                        <g>${hatOverlay}</g>
+                        <rect x="25" y="40" width="50" height="35" rx="4" fill="#0055ff" stroke="#000" stroke-width="2.5"/>
+                        <rect x="28" y="75" width="20" height="20" rx="3" fill="#2ea043" stroke="#000" stroke-width="2.5"/>
+                        <rect x="52" y="75" width="20" height="20" rx="3" fill="#2ea043" stroke="#000" stroke-width="2.5"/>
+                        <rect x="12" y="42" width="12" height="28" rx="3" fill="#FFE01B" stroke="#000" stroke-width="2.5"/>
+                        <rect x="76" y="42" width="12" height="28" rx="3" fill="#FFE01B" stroke="#000" stroke-width="2.5"/>
+                    </svg>
+                </div>
+            `;
+        }
+
+        // 渲染換裝商店網格
+        function renderShop() {
+            const grid = document.getElementById('shopGrid');
+            grid.innerHTML = '';
+            
+            HATS_DB.forEach(hat => {
+                const isSelected = selectedHatId === hat.id;
+                let borderClass = isSelected ? 'border-yellow-400 bg-[#151617]' : 'border-black bg-[#333]';
+                
+                let btnAction = '';
+                let label = '';
+                
+                if (hat.unlocked) {
+                    label = isSelected ? `<span class="text-xs text-yellow-300 font-bold">已裝備</span>` : `<span class="text-xs text-gray-400">點擊穿戴</span>`;
+                    btnAction = `selectHat('${hat.id}')`;
+                } else {
+                    label = `<span class="text-xs text-yellow-400 font-bold">R$ ${hat.price}</span>`;
+                    btnAction = `buyHat('${hat.id}', ${hat.price})`;
+                }
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = `border-2 p-1.5 rounded flex flex-col items-center justify-between cursor-pointer hover:bg-[#444] transition-all text-center ${borderClass}`;
+                itemDiv.setAttribute('onclick', btnAction);
+                
+                let hatPreviewSvg = '';
+                if (hat.id === 'fedora') {
+                    hatPreviewSvg = `<svg viewBox="0 0 50 50" class="w-8 h-8"><path d="M 12 35 L 38 35 L 35 20 L 15 20 Z" fill="#222" stroke="#000"/><ellipse cx="25" cy="35" rx="18" ry="3" fill="#222"/><rect x="16" y="28" width="18" height="3" fill="#FF1744" /></svg>`;
+                } else if (hat.id === 'halo') {
+                    hatPreviewSvg = `<svg viewBox="0 0 50 50" class="w-8 h-8"><ellipse cx="25" cy="20" rx="12" ry="4" fill="none" stroke="#FFD600" stroke-width="3"/></svg>`;
+                } else if (hat.id === 'fox') {
+                    hatPreviewSvg = `<svg viewBox="0 0 50 50" class="w-8 h-8"><polygon points="12,30 20,10 28,26" fill="#FF5722" stroke="#000"/><polygon points="38,30 30,10 22,26" fill="#FF5722" stroke="#000"/></svg>`;
+                } else if (hat.id === 'pirate') {
+                    hatPreviewSvg = `<svg viewBox="0 0 50 50" class="w-8 h-8"><path d="M 10 32 Q 25 15 40 32 Z" fill="#2D1A10" stroke="#000"/></svg>`;
+                } else {
+                    hatPreviewSvg = `<span class="text-xs text-gray-500 font-bold uppercase py-2">NOOB</span>`;
+                }
+                
+                itemDiv.innerHTML = `
+                    <div class="h-8 flex items-center justify-center">${hatPreviewSvg}</div>
+                    <div class="text-[10px] font-bold mt-1 tracking-tight text-white truncate w-full">${hat.name}</div>
+                    <div class="mt-0.5">${label}</div>
+                `;
+                
+                grid.appendChild(itemDiv);
+            });
+        }
+
+        function selectHat(hatId) {
+            selectedHatId = hatId;
+            playSound('jump');
+            updateAvatarPosition();
+            renderShop();
+        }
+
+        function buyHat(hatId, price) {
+            if (robuxEarned >= price) {
+                robuxEarned -= price;
+                document.getElementById('robuxVal').textContent = robuxEarned;
+                
+                const hat = HATS_DB.find(h => h.id === hatId);
+                if (hat) hat.unlocked = true;
+                
+                selectedHatId = hatId;
+                playSound('coin');
+                showModal("成功解鎖！", `恭喜獲得：${hat.name}！快在場上秀出你的新穿搭吧！`);
+                
+                updateAvatarPosition();
+                renderShop();
+            } else {
+                playSound('oof');
+                showModal("資金不足", `這個酷帽子需要 R$ ${price} 幣！趕快答對更多題目賺取 Blox 幣吧！`);
+            }
+        }
+
+        function setupLobby() {
+            document.getElementById('lobbyScreen').classList.remove('hidden');
+            document.getElementById('gameplayScreen').classList.add('hidden');
+            document.getElementById('completeScreen').classList.add('hidden');
+        }
+
+        // 開始/重啟遊戲
+        function startGame() {
+            initAudio();
+            
+            currentStage = 0;
+            currentHealth = 100;
+            robuxEarned = 0;
+            document.getElementById('robuxVal').textContent = robuxEarned;
+            
+            HATS_DB.forEach(h => {
+                if (h.id !== 'none') h.unlocked = false;
+            });
+            selectedHatId = 'none';
+            
+            document.getElementById('lobbyScreen').classList.add('hidden');
+            document.getElementById('gameplayScreen').classList.remove('hidden');
+            document.getElementById('completeScreen').classList.add('hidden');
+            
+            updateAvatarPosition();
+            renderShop();
+            loadQuestion();
+            playSound('jump');
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        // 載入當前關卡題目 (對應 A、B 欄資訊與自動混淆)
+        function loadQuestion() {
+            const currentQ = QUESTION_BANK[currentStage];
+            
+            document.getElementById('stageIndicator').textContent = `STAGE ${currentStage + 1} / 8`;
+            document.getElementById('questionType').textContent = `【${currentQ.type}】`;
+            document.getElementById('questionDef').textContent = `定義：${currentQ.definition}`;
+            document.getElementById('hintText').classList.add('hidden');
+            
+            // 隨機混調答案選項，包含正確例句與三個干擾項
+            const options = [
+                { text: currentQ.correct, isCorrect: true },
+                ...currentQ.distractors.map(d => ({ text: d, isCorrect: false }))
+            ];
+            
+            // Fisher-Yates 隨機洗牌演算法
+            for (let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+            
+            const container = document.getElementById('answersGrid');
+            container.innerHTML = '';
+            
+            options.forEach((opt, idx) => {
+                const optBtn = document.createElement('button');
+                optBtn.className = "w-full text-left p-4 rounded-xl roblox-panel bg-[#252627] hover:bg-[#3E4042] active:translate-y-1 transition-all roblox-btn border-2 border-black flex items-start space-x-3";
+                optBtn.onclick = () => checkAnswer(opt.isCorrect, optBtn);
+                
+                const letter = String.fromCharCode(65 + idx);
+                optBtn.innerHTML = `
+                    <span class="roblox-font bg-yellow-400 text-black px-2.5 py-0.5 rounded border border-black">${letter}</span>
+                    <span class="text-sm md:text-base leading-relaxed flex-grow">${opt.text}</span>
+                `;
+                
+                container.appendChild(optBtn);
+            });
+            
+            // 閃爍當前挑戰的跑酷格點
+            for (let i = 0; i < 8; i++) {
+                const block = document.getElementById(`stageBlock-${i}`);
+                if (block) {
+                    if (i === currentStage) {
+                        block.className = "w-12 h-6 flex justify-center items-center font-bold text-xs rounded border-2 border-yellow-400 shadow-[1px_2px_0px_rgba(255,214,0,1)] bg-yellow-500 text-black animate-pulse scale-110";
+                    } else {
+                        const colors = [
+                            'bg-[#E63946]', 'bg-[#F4A261]', 'bg-[#E9C46A]', 
+                            'bg-[#2A9D8F]', 'bg-[#457B9D]', 'bg-[#1D3557]', 
+                            'bg-[#8338EC]', 'bg-[#3A86C8]'
+                        ];
+                        block.className = `w-12 h-6 flex justify-center items-center font-bold text-xs rounded border border-black shadow-[1px_2px_0px_rgba(0,0,0,1)] ${colors[i % colors.length]}`;
+                    }
+                }
+            }
+        }
+
+        // 檢查回答邏輯
+        function checkAnswer(isCorrect, element) {
+            const buttons = document.querySelectorAll('#answersGrid button');
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                // 答對：綠色高亮
+                element.classList.remove('bg-[#252627]', 'hover:bg-[#3E4042]');
+                element.classList.add('bg-[#00E676]', 'text-black');
+                playSound('coin');
+                
+                // 獎勵金
+                robuxEarned += 100;
+                document.getElementById('robuxVal').textContent = robuxEarned;
+                
+                const noob = document.getElementById('gameNoob');
+                if (noob) {
+                    noob.classList.add('animate-jump');
+                }
+
+                setTimeout(() => {
+                    if (currentStage < 7) {
+                        currentStage++;
+                        updateAvatarPosition();
+                        loadQuestion();
+                    } else {
+                        showVictory();
+                    }
+                }, 600);
+
+            } else {
+                // 答錯：紅色高亮並震動
+                element.classList.remove('bg-[#252627]', 'hover:bg-[#3E4042]');
+                element.classList.add('bg-[#FF1744]', 'text-white');
+                
+                playSound('oof');
+                const noob = document.getElementById('gameNoob');
+                if (noob) {
+                    noob.classList.add('animate-oof');
+                    setTimeout(() => noob.classList.remove('animate-oof'), 400);
+                }
+                
+                // 扣除 HP 血條
+                currentHealth -= 25;
+                if (currentHealth < 0) currentHealth = 0;
+                document.getElementById('healthFill').style.width = `${currentHealth}%`;
+                
+                if (currentHealth <= 0) {
+                    // 死掉重生（岩漿惩罰）
+                    setTimeout(() => {
+                        playSound('oof');
+                        showModal("你死掉了！(OOF!)", "生命值歸零了！你不小心踩到高空岩漿磚跌入了深淵，跑酷進度需要重新開始喔！");
+                        currentStage = 0;
+                        currentHealth = 100;
+                        document.getElementById('healthFill').style.width = `100%`;
+                        updateAvatarPosition();
+                        loadQuestion();
+                    }, 500);
+                } else {
+                    // 回復按鈕可點選狀態
+                    setTimeout(() => {
+                        buttons.forEach(btn => btn.disabled = false);
+                        element.classList.remove('bg-[#FF1744]', 'text-white');
+                        element.classList.add('bg-[#252627]', 'hover:bg-[#3E4042]');
+                        showModal("答錯囉 (Oops!)", "哎呀！這個句子似乎不符合目前的複句定義，請再仔細讀一遍例句吧！");
+                    }, 500);
+                }
+            }
+        }
+
+        function showHint() {
+            const currentQ = QUESTION_BANK[currentStage];
+            const hintText = document.getElementById('hintText');
+            hintText.textContent = `提示：${currentQ.hint}`;
+            hintText.classList.toggle('hidden');
+            playSound('jump');
+        }
+
+        function showVictory() {
+            playSound('victory');
+            document.getElementById('gameplayScreen').classList.add('hidden');
+            document.getElementById('completeScreen').classList.remove('hidden');
+            document.getElementById('finalRobux').textContent = `R$ ${robuxEarned}`;
+            
+            const unlockedHatsCount = HATS_DB.filter(h => h.unlocked && h.id !== 'none').length;
+            if (unlockedHatsCount > 0) {
+                document.getElementById('victoryMsg').textContent = `太強了！你不僅完成了這場超難的複句 Obby，還成功解鎖了 ${unlockedHatsCount} 頂超狂限量潮帽，成為了複句世界的頂級富豪！`;
+            } else {
+                document.getElementById('victoryMsg').textContent = `太狂了！你成功完成了這場複句跑酷 Obby，並且順利通過了所有複句測試！快去商城用 R$ 幣解鎖一頂超潮頭像配件吧！`;
+            }
+        }
+
+        function showModal(title, body) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').textContent = body;
+            document.getElementById('robloxModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('robloxModal').classList.add('hidden');
+            initAudio(); 
+        }
+    </script>
+</body>
+</html>
